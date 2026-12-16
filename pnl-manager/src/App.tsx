@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import {
   Activity, ArrowDownRight, ArrowUpRight, Bell, CalendarDays, ChevronDown,
   CircleHelp, Command, CreditCard, FileUp, LayoutDashboard, Menu, Plus,
@@ -37,7 +38,7 @@ function App() {
   const grossLosses = Math.abs(trades.filter((t) => t.result < 0).reduce((s, t) => s + t.result, 0));
   const profitFactor = grossLosses ? grossWins / grossLosses : grossWins ? Infinity : 0;
 
-  function addTrade(event: React.FormEvent<HTMLFormElement>) {
+  function addTrade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = Number(pnl);
     if (!Number.isFinite(value)) return;
@@ -97,7 +98,7 @@ function App() {
   );
 }
 
-function Metric({ label, value, change, positive, icon }: { label: string; value: string; change: string; positive: boolean; icon: React.ReactNode }) {
+function Metric({ label, value, change, positive, icon }: { label: string; value: string; change: string; positive: boolean; icon: ReactNode }) {
   return <div className="metric-card"><div className="metric-top"><span>{label}</span><div className="metric-icon">{icon}</div></div><div className="metric-value">{value}</div><div className={`metric-change ${positive ? "is-positive" : "is-negative"}`}><span className="change-indicator">{positive ? <ArrowUpRight size={13}/> : <ArrowDownRight size={13}/>}</span>{change}</div></div>;
 }
 
