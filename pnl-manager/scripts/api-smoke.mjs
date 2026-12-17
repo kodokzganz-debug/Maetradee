@@ -6,7 +6,7 @@ const password=`Smoke-${crypto.randomUUID()}-Aa9!`;
 const register=await fetch(base+"/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password})});
 const registerBody=await register.text();
 assert.equal(register.status,201,`registration should create a user; got ${register.status}: ${registerBody}`);
-const registered=await register.json();
+const registered=JSON.parse(registerBody);
 assert.ok(registered.token,"registration should return a session token");
 const auth={authorization:`Bearer ${registered.token}`};
 const me=await fetch(base+"/api/auth/me",{headers:auth});
