@@ -97,9 +97,9 @@ export function previewCsvImport(
     const exitPrice = parseNumber(get(values, "exitPrice"));
     const volume = parseNumber(get(values, "volume"));
     const grossPnl = parseNumber(get(values, "grossPnl"));
-    const commission = parseNumber(get(values, "commission")) ?? 0;
+    const commission = Math.abs(parseNumber(get(values, "commission")) ?? 0);
     const swap = parseNumber(get(values, "swap")) ?? 0;
-    const otherFees = parseNumber(get(values, "otherFees")) ?? 0;
+    const otherFees = Math.abs(parseNumber(get(values, "otherFees")) ?? 0);
     const externalId = get(values, "externalId")?.trim() || undefined;
 
     if (!symbol) errors.push("Missing symbol");
@@ -110,7 +110,7 @@ export function previewCsvImport(
     if (closedAt && Number.isNaN(Date.parse(closedAt))) errors.push("Invalid close date");
     if (closedAt && (exitPrice === undefined || exitPrice <= 0)) errors.push("Closed trade requires a valid exit price");
     if (grossPnl === undefined && closedAt) errors.push("Closed trade requires broker-reported gross P&L");
-    if (commission < 0 || otherFees < 0) errors.push("Commission and other fees cannot be negative");
+    
 
     const duplicateKey = externalId
       ? `external:${externalId}`
