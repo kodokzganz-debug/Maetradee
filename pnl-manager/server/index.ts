@@ -189,7 +189,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       if (!accountId || !category || category.length>60 || typeof amount!=="number" || !Number.isFinite(amount) || amount<=0 || !Number.isFinite(Date.parse(date))) return json({error:"Invalid expense fields."},400,headers);
       const id = randomId();
       const description = typeof input?.description === "string" ? input.description.slice(0,500) : "";
-      const result = await env.DB.prepare("INSERT INTO trading_expenses (id,user_id,account_id,date,category,description,amount) SELECT ?,user_id,?,?,?, ?,? FROM trading_accounts WHERE id=? AND user_id=?").bind(id,accountId,new Date(date).toISOString(),category,description,amount,accountId,user.id).run();
+      const result = await env.DB.prepare("INSERT INTO trading_expenses (id,user_id,account_id,date,category,description,amount) SELECT ?,id,?,?,?, ?,? FROM trading_accounts WHERE id=? AND user_id=?").bind(id,accountId,new Date(date).toISOString(),category,description,amount,accountId,user.id).run();
       const changes = (result as unknown as {meta?:{changes?:number}}).meta?.changes ?? 0;
       if (!changes) return json({error:"Account not found."},404,headers);
       return json({id},201,headers);
