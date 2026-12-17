@@ -10,7 +10,7 @@ export interface ApiTrade {
   status: "OPEN" | "CLOSED"; openedAt: string; closedAt?: string;
   entryPrice: number; exitPrice?: number; volume: number; grossPnl?: number;
   commission: number; swap: number; otherFees: number; riskAmount?: number;
-  notes: string; source: "MANUAL" | "IMPORT"; externalId?: string;
+  notes?: string; source: "MANUAL" | "IMPORT"; externalId?: string;
 }
 export interface ApiExpense {
   id: string; accountId: string; date: string; category: string;
