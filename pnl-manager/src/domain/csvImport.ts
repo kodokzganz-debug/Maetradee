@@ -66,7 +66,6 @@ const parseNumber = (value: string | undefined): number | undefined => {
 export function previewCsvImport(
   csv: string,
   mapping: CsvMapping,
-  accountId: string,
   existingExternalIds: string[] = [],
 ): CsvPreview {
   const matrix = parseCsvText(csv);
