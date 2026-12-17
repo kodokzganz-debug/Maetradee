@@ -27,8 +27,9 @@ const list=await fetch(base+`/api/trades?accountId=${encodeURIComponent(account.
 assert.equal(list.status,200);
 assert.ok((await list.json()).trades.some(x=>x.id===trade.id),"trade should be readable");
 const expense=await fetch(base+"/api/expenses",{method:"POST",headers,body:JSON.stringify({accountId:account.id,date:new Date().toISOString(),category:"CI",description:"smoke",amount:1})});
-assert.equal(expense.status,201,`expense create failed: ${await expense.text()}`);
-const expenseId=(await expense.json()).id;
+const expenseText=await expense.text();
+assert.equal(expense.status,201,`expense create failed: ${expenseText}`);
+const expenseId=JSON.parse(expenseText).id;
 const expenses=await fetch(base+`/api/expenses?accountId=${encodeURIComponent(account.id)}`,{headers});
 assert.equal(expenses.status,200);
 assert.ok((await expenses.json()).expenses.some(x=>x.id===expenseId));
