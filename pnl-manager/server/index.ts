@@ -140,6 +140,82 @@ async function handle(request: Request, env: Env): Promise<Response> {
       return json({account:{id,name,broker,currency,initial_balance:balance}},201,headers);
     }
   }
+
+    if (request.method === "GET" && url.pathname === "/api/trades") {
+      const accountId = url.searchParams.get("accountId");
+      if (!accountId || accountId.length > 100) return json({error:"accountId is required."},400,headers);
+      const result = await env.DB.prepare("SELECT id,account_id AS accountId,symbol,side,status,opened_at AS openedAt,closed_at AS closedAt,entry_price AS entryPrice,exit_price AS exitPrice,volume,gross_pnl AS grossPnl,commission,swap,other_fees AS otherFees,risk_amount AS riskAmount,notes,source,external_id AS externalId FROM trades WHERE user_id=? AND account_id=? ORDER BY opened_at DESC LIMIT 5000").bind(user.id,accountId).all();
+      return json({trades:result.results ?? []},200,headers);
+    }
+    if (request.method === "POST" && url.pathname === "/api/trades") {
+      const input = await body(request);
+      const accountId = typeof input?.accountId === "string" ? input.accountId : "";
+      const symbol = typeof input?.symbol === "string" ? input.symbol.trim().toUpperCase() : "";
+      const side = input?.side, status = input?.status, source = input?.source;
+      const openedAt = typeof input?.openedAt === "string" ? input.openedAt : "";
+      const closedAt = typeof input?.closedAt === "string" ? input.closedAt : null;
+      const entry = input?.entryPrice, exit = input?.exitPrice, volume = input?.volume, gross = input?.grossPnl;
+      const commission = input?.commission ?? 0, swap = input?.swap ?? 0, fees = input?.otherFees ?? 0, risk = input?.riskAmount ?? null;
+      const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+      if (!accountId || !symbol || symbol.length>32 || !["BUY","SELL"].includes(String(side)) || !["OPEN","CLOSED"].includes(String(status)) || !["MANUAL","IMPORT"].includes(String(source)) || !Number.isFinite(Date.parse(openedAt)) || !finite(entry) || entry<=0 || !finite(volume) || volume<=0 || !finite(commission) || commission<0 || !finite(swap) || !finite(fees) || fees<0 || (risk!==null && (!finite(risk)||risk<=0))) return json({error:"Invalid trade fields."},400,headers);
+      const closed = status === "CLOSED";
+      if (closed !== (Boolean(closedAt) && finite(exit) && exit>0 && finite(gross))) return json({error:"Closed trades require close time, exit price, and gross P&L; open trades must not contain them."},400,headers);
+      const owner = await env.DB.prepare("SELECT id FROM trading_accounts WHERE id=? AND user_id=?").bind(accountId,user.id).first<{id:string}>();
+      if (!owner) return json({error:"Account not found."},404,headers);
+      const id = typeof input?.id === "string" && input.id.length<=100 ? input.id : randomId();
+      const notes = typeof input?.notes === "string" ? input.notes.slice(0,2000) : "";
+      const externalId = typeof input?.externalId === "string" ? input.externalId.slice(0,160) : null;
+      try {
+        await env.DB.prepare("INSERT INTO trades (id,user_id,account_id,external_id,symbol,side,status,opened_at,closed_at,entry_price,exit_price,volume,gross_pnl,commission,swap,other_fees,risk_amount,notes,source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,user.id,accountId,externalId,symbol,side,status,new Date(openedAt).toISOString(),closed?new Date(closedAt!).toISOString():null,entry,closed?exit:null,volume,closed?gross:null,commission,swap,fees,risk,notes,source).run();
+      } catch { return json({error:"Trade could not be saved. Check duplicate IDs and required fields."},409,headers); }
+      return json({id},201,headers);
+    }
+    if (request.method === "DELETE" && url.pathname.startsWith("/api/trades/")) {
+      const id = decodeURIComponent(url.pathname.slice("/api/trades/".length));
+      const result = await env.DB.prepare("DELETE FROM trades WHERE id=? AND user_id=?").bind(id,user.id).run();
+      return json({deleted:(result as unknown as {meta?:{changes?:number}}).meta?.changes ?? 0},200,headers);
+    }
+    if (request.method === "GET" && url.pathname === "/api/expenses") {
+      const accountId = url.searchParams.get("accountId");
+      if (!accountId) return json({error:"accountId is required."},400,headers);
+      const result = await env.DB.prepare("SELECT id,account_id AS accountId,date,category,description,amount FROM trading_expenses WHERE user_id=? AND account_id=? ORDER BY date DESC LIMIT 2000").bind(user.id,accountId).all();
+      return json({expenses:result.results ?? []},200,headers);
+    }
+    if (request.method === "POST" && url.pathname === "/api/expenses") {
+      const input = await body(request);
+      const accountId = typeof input?.accountId === "string" ? input.accountId : "";
+      const amount = input?.amount, category = typeof input?.category === "string" ? input.category.trim() : "";
+      const date = typeof input?.date === "string" ? input.date : new Date().toISOString();
+      if (!accountId || !category || category.length>60 || typeof amount!=="number" || !Number.isFinite(amount) || amount<=0 || !Number.isFinite(Date.parse(date))) return json({error:"Invalid expense fields."},400,headers);
+      const id = randomId();
+      const description = typeof input?.description === "string" ? input.description.slice(0,500) : "";
+      const result = await env.DB.prepare("INSERT INTO trading_expenses (id,user_id,account_id,date,category,description,amount) SELECT ?,id,?,?,?, ?,? FROM trading_accounts WHERE id=? AND user_id=?").bind(id,accountId,new Date(date).toISOString(),category,description,amount,accountId,user.id).run();
+      const changes = (result as unknown as {meta?:{changes?:number}}).meta?.changes ?? 0;
+      if (!changes) return json({error:"Account not found."},404,headers);
+      return json({id},201,headers);
+    }
+    if (request.method === "DELETE" && url.pathname.startsWith("/api/expenses/")) {
+      const id = decodeURIComponent(url.pathname.slice("/api/expenses/".length));
+      const result = await env.DB.prepare("DELETE FROM trading_expenses WHERE id=? AND user_id=?").bind(id,user.id).run();
+      return json({deleted:(result as unknown as {meta?:{changes?:number}}).meta?.changes ?? 0},200,headers);
+    }
+    if (request.method === "GET" && url.pathname === "/api/risk") {
+      const accountId = url.searchParams.get("accountId");
+      if (!accountId) return json({error:"accountId is required."},400,headers);
+      const risk = await env.DB.prepare("SELECT account_id AS accountId,risk_per_trade_percent AS riskPerTradePercent,daily_loss_limit_percent AS dailyLossLimitPercent,max_open_positions AS maxOpenPositions FROM risk_profiles WHERE account_id=? AND user_id=?").bind(accountId,user.id).first();
+      return json({risk},200,headers);
+    }
+    if (request.method === "PUT" && url.pathname === "/api/risk") {
+      const input = await body(request);
+      const accountId = typeof input?.accountId === "string" ? input.accountId : "";
+      const risk = input?.riskPerTradePercent, daily = input?.dailyLossLimitPercent, max = input?.maxOpenPositions ?? 3;
+      if (!accountId || typeof risk!=="number" || !Number.isFinite(risk) || risk<=0 || risk>10 || typeof daily!=="number" || !Number.isFinite(daily) || daily<=0 || daily>100 || !Number.isInteger(max) || (max as number)<1 || (max as number)>100) return json({error:"Invalid risk profile."},400,headers);
+      const result = await env.DB.prepare("INSERT INTO risk_profiles (user_id,account_id,risk_per_trade_percent,daily_loss_limit_percent,max_open_positions) SELECT ?,id,?,?,? FROM trading_accounts WHERE id=? AND user_id=? ON CONFLICT(account_id) DO UPDATE SET risk_per_trade_percent=excluded.risk_per_trade_percent,daily_loss_limit_percent=excluded.daily_loss_limit_percent,max_open_positions=excluded.max_open_positions,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(user.id,risk,daily,max,accountId,user.id).run();
+      const changes = (result as unknown as {meta?:{changes?:number}}).meta?.changes ?? 0;
+      if (!changes) return json({error:"Account not found."},404,headers);
+      return json({ok:true},200,headers);
+    }
+
   return json({error:"Not found"},404,headers);
 }
 export default { fetch: handle };
