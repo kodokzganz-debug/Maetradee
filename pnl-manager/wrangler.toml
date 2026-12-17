@@ -5,8 +5,8 @@ compatibility_date = "2026-12-17"
 [[d1_databases]]
 binding = "DB"
 database_name = "maetrade"
-database_id = "REPLACE_WITH_CREATED_D1_DATABASE_ID"
+database_id = "d541b689-fb4c-4739-bcbe-0ea738944226"
 migrations_dir = "server/migrations"
 
 [vars]
-APP_ORIGIN = "https://REPLACE_WITH_APP_DOMAIN"
+APP_ORIGIN = "https://maetrade.pages.dev"
