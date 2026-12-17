@@ -1,0 +1,12 @@
+name = "maetrade-api"
+main = "server/index.ts"
+compatibility_date = "2026-12-17"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "maetrade"
+database_id = "REPLACE_WITH_CREATED_D1_DATABASE_ID"
+migrations_dir = "server/migrations"
+
+[vars]
+APP_ORIGIN = "https://REPLACE_WITH_APP_DOMAIN"
