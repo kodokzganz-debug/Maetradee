@@ -47,7 +47,7 @@ export default function CsvImportPanel({ accountId, trades, currency, onImport }
   }
   function makePreview() {
     try {
-      const result = previewCsvImport(csv, mapping, trades.map(t => t.externalId ?? "").filter(Boolean));
+      const result = previewCsvImport(csv, mapping, accountId, trades.map(t => t.externalId ?? "").filter(Boolean));
       setPreview(result); setError(""); setMessage("");
     } catch (e) { setPreview(null); setError(e instanceof Error ? e.message : "CSV tidak valid."); }
   }
