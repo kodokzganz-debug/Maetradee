@@ -139,7 +139,6 @@ async function handle(request: Request, env: Env): Promise<Response> {
       await env.DB.prepare("INSERT INTO trading_accounts (id,user_id,name,broker,currency,initial_balance) VALUES (?,?,?,?,?,?)").bind(id,user.id,name,broker,currency,balance).run();
       return json({account:{id,name,broker,currency,initial_balance:balance}},201,headers);
     }
-  }
 
     if (request.method === "GET" && url.pathname === "/api/trades") {
       const accountId = url.searchParams.get("accountId");
@@ -216,6 +215,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       return json({ok:true},200,headers);
     }
 
+  }
   return json({error:"Not found"},404,headers);
 }
 export default { fetch: handle };
