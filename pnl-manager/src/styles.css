@@ -21,3 +21,19 @@
 .trade-modal textarea{min-height:72px;resize:vertical}
 .trade-modal .modal-note{color:#9993ad;font-size:11px;line-height:1.5;margin:12px 0}
 @media(max-width:700px){.settings-form,.form-grid{grid-template-columns:1fr}.account-select{max-width:130px}.wide-modal{padding:18px}.search-box input{width:115px}}
+
+.csv-import-panel h3{font:600 13px 'Space Grotesk';margin:22px 0 12px}
+.csv-file{display:flex;align-items:center;gap:12px;padding:13px;border:1px dashed #a78bfa55;border-radius:10px;color:#d9ccf5;font-size:12px;cursor:pointer}
+.csv-file input{max-width:220px;color:#aaa3b8;font-size:10px}
+.csv-file-name{font-size:11px;color:#a99ac8}
+.csv-mapping-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.csv-mapping-grid label{display:grid;gap:6px;color:#aaa3b8;font-size:10px}
+.csv-mapping-grid label span{color:#ff9cab}
+.csv-mapping-grid select{min-width:0;background:#100d19;color:#f4f1fb;border:1px solid var(--line);border-radius:8px;padding:9px;font-size:11px}
+.csv-counts{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 4px}
+.csv-counts span{padding:7px 10px;border:1px solid var(--line);border-radius:8px;color:#d5c9ee;font-size:10px}
+.csv-error,.csv-success{display:flex;align-items:center;gap:7px;font-size:11px;padding:10px;border-radius:8px}
+.csv-error{color:#ff9cab;background:#ff7d9210}.csv-success{color:#69d6a4;background:#69d6a410}
+.csv-error-text{color:#ff9cab;white-space:normal;min-width:220px}
+.csv-import-panel button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:700px){.csv-mapping-grid{grid-template-columns:1fr 1fr}.csv-file{align-items:flex-start;flex-direction:column}}

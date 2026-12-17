@@ -125,7 +125,7 @@ export function previewCsvImport(
           symbol, side, status: closedAt ? "CLOSED" as const : "OPEN" as const,
           openedAt, closedAt, entryPrice, exitPrice, volume, grossPnl,
           commission, swap, otherFees, source: "IMPORT" as const,
-          externalId, accountId,
+          externalId,
         };
     return { line: index + 2, values, trade, errors, duplicateKey };
   });
