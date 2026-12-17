@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 const base=(process.env.API_BASE||"").replace(/\/$/,"");
 assert.ok(base,"API_BASE is required");
+const health=await fetch(base+"/api/health");
+assert.equal(health.status,200,`health endpoint should return 200; got ${health.status}: ${await health.text()}`);
 const email=`ci-${crypto.randomUUID()}@example.invalid`;
 const password=`Smoke-${crypto.randomUUID()}-Aa9!`;
 const register=await fetch(base+"/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password})});
