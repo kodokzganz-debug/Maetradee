@@ -31,9 +31,11 @@ describe("performance analytics", () => {
       trade({ id: "2", grossPnl: -40, commission: 0, swap: 0, otherFees: 0, riskAmount: 20 }),
       trade({ id: "3", grossPnl: 0, commission: 0, swap: 0, otherFees: 0, riskAmount: 10 }),
     ];
-    expect(calculatePerformance(trades, 1000)).toMatchObject({
+    const stats = calculatePerformance(trades, 1000);
+    expect(stats.winRate).toBeCloseTo(100 / 3, 10);
+    expect(stats).toMatchObject({
       closedTrades: 3, wins: 1, losses: 1, breakeven: 1,
-      winRate: 100 / 3, grossProfit: 100, grossLoss: 40,
+      grossProfit: 100, grossLoss: 40,
       netPnl: 60, profitFactor: 2.5, expectancy: 20, averageRealizedR: 0,
     });
   });
