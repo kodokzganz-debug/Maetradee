@@ -16,7 +16,7 @@ const randomId = () => crypto.randomUUID();
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
 const digest = async (value: string) => hex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
 const cookieValue = (request: Request) => request.headers.get("cookie")?.split(";").map(v => v.trim()).find(v => v.startsWith("mt_session="))?.slice(11) ?? "";
-const cookie = (value: string, maxAge: number) => `mt_session=${value}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+const cookie = (value: string, maxAge: number) => `mt_session=${value}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${maxAge}`;
 const validEmail = (s: string) => s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 async function passwordHash(password: string, salt = crypto.getRandomValues(new Uint8Array(16))) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
@@ -55,7 +55,7 @@ function cors(request: Request, env: Env) {
     headers.set("access-control-allow-credentials", "true");
     headers.set("vary", "Origin");
   }
-  headers.set("access-control-allow-methods", "GET,POST,OPTIONS");
+  headers.set("access-control-allow-methods", "GET,POST,PUT,DELETE,OPTIONS");
   headers.set("access-control-allow-headers", "content-type");
   return headers;
 }
