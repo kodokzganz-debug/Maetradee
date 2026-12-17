@@ -215,12 +215,12 @@ async function handle(request: Request, env: Env): Promise<Response> {
       return json({ok:true},200,headers);
     }
 
-  }
-  if (request.method === "DELETE" && url.pathname.startsWith("/api/accounts/")) {
+    if (request.method === "DELETE" && url.pathname.startsWith("/api/accounts/")) {
       const id = decodeURIComponent(url.pathname.slice("/api/accounts/".length));
       const result = await env.DB.prepare("DELETE FROM trading_accounts WHERE id=? AND user_id=?").bind(id,user.id).run();
       return json({deleted:(result as unknown as {meta?:{changes?:number}}).meta?.changes ?? 0},200,headers);
     }
+  }
   return json({error:"Not found"},404,headers);
 }
 export default { fetch: handle };
