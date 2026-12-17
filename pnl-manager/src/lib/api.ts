@@ -29,9 +29,11 @@ async function request<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (options.body !== undefined) headers.set("content-type", "application/json");
   let response: Response;
+  const token = sessionStorage.getItem("maetrade.session");
+  if (token) headers.set("authorization", `Bearer ${token}`);
   try {
     response = await fetch(`${API_BASE}${path}`, {
-      ...options, headers, credentials: "include",
+      ...options, headers, credentials: "omit",
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
@@ -45,10 +47,10 @@ async function request<T>(path: string, options: ApiOptions = {}): Promise<T> {
 export const api = {
   health: () => request<{ok:boolean;service:string}>("/api/health"),
   me: () => request<{user:ApiUser}>("/api/auth/me"),
-  register: (email:string,password:string) => request<{user:ApiUser}>("/api/auth/register",{method:"POST",body:{email,password}}),
-  login: (email:string,password:string) => request<{user:ApiUser}>("/api/auth/login",{method:"POST",body:{email,password}}),
+  register: async (email:string,password:string) => { const r=await request<{user:ApiUser;token:string}>("/api/auth/register",{method:"POST",body:{email,password}}); sessionStorage.setItem("maetrade.session",r.token); return r; },
+  login: async (email:string,password:string) => { const r=await request<{user:ApiUser;token:string}>("/api/auth/login",{method:"POST",body:{email,password}}); sessionStorage.setItem("maetrade.session",r.token); return r; },
   google: (credential:string) => request<{user:ApiUser}>("/api/auth/google",{method:"POST",body:{credential}}),
-  logout: () => request<{ok:boolean}>("/api/auth/logout",{method:"POST"}),
+  logout: async () => { try { return await request<{ok:boolean}>("/api/auth/logout",{method:"POST"}); } finally { sessionStorage.removeItem("maetrade.session"); } },
   accounts: () => request<{accounts:ApiAccount[]}>("/api/accounts"),
   createAccount: (account:{name:string;broker?:string;currency:string;initialBalance:number}) => request<{account:ApiAccount}>("/api/accounts",{method:"POST",body:account}),
   trades: (accountId:string) => request<{trades:ApiTrade[]}>(`/api/trades?accountId=${encodeURIComponent(accountId)}`),
