@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+const base=(process.env.API_BASE||"").replace(/\/$/,"");
+assert.ok(base,"API_BASE is required");
+const email=`ci-${crypto.randomUUID()}@example.invalid`;
+const password=`Smoke-${crypto.randomUUID()}-Aa9!`;
+const register=await fetch(base+"/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password})});
+assert.equal(register.status,201,"registration should create a user");
+const cookie=register.headers.get("set-cookie")?.split(";")[0];
+assert.ok(cookie,"registration should set a session cookie");
+const me=await fetch(base+"/api/auth/me",{headers:{cookie}});
+assert.equal(me.status,200,"session should authenticate");
+const profile=await me.json();
+assert.equal(profile.user.email,email);
+const logout=await fetch(base+"/api/auth/logout",{method:"POST",headers:{cookie}});
+assert.equal(logout.status,200,"logout should succeed");
+const after=await fetch(base+"/api/auth/me",{headers:{cookie}});
+assert.equal(after.status,401,"logout should revoke the session");
+console.log("API smoke test passed: register, session, identity, logout, revocation.");
