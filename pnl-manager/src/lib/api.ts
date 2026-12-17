@@ -53,6 +53,7 @@ export const api = {
   logout: async () => { try { return await request<{ok:boolean}>("/api/auth/logout",{method:"POST"}); } finally { sessionStorage.removeItem("maetrade.session"); } },
   accounts: () => request<{accounts:ApiAccount[]}>("/api/accounts"),
   createAccount: (account:{name:string;broker?:string;currency:string;initialBalance:number}) => request<{account:ApiAccount}>("/api/accounts",{method:"POST",body:account}),
+  deleteAccount: (id:string) => request<{deleted:number}>(`/api/accounts/${encodeURIComponent(id)}`,{method:"DELETE"}),
   trades: (accountId:string) => request<{trades:ApiTrade[]}>(`/api/trades?accountId=${encodeURIComponent(accountId)}`),
   createTrade: (trade:Omit<ApiTrade,"id"> & {id?:string}) => request<{id:string}>("/api/trades",{method:"POST",body:trade}),
   deleteTrade: (id:string) => request<{deleted:number}>(`/api/trades/${encodeURIComponent(id)}`,{method:"DELETE"}),
