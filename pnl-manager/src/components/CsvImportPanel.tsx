@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { FileUp, CheckCircle2, AlertTriangle } from "lucide-react";
 import { previewCsvImport, type CsvField, type CsvMapping, type CsvPreview } from "../domain/csvImport";
 import type { Trade } from "../domain/types";
@@ -25,9 +25,9 @@ export default function CsvImportPanel({ accountId, trades, currency, onImport }
   const [fileName, setFileName] = useState("");
   const [mapping, setMapping] = useState<CsvMapping>({});
   const [preview, setPreview] = useState<CsvPreview | null>(null);
+  const [headers, setHeaders] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const headers = useMemo(() => preview?.headers ?? [], [preview]);
   async function loadFile(file?: File) {
     if (!file) return;
     setError(""); setMessage(""); setPreview(null); setFileName(file.name);
@@ -36,6 +36,7 @@ export default function CsvImportPanel({ accountId, trades, currency, onImport }
       setCsv(text);
       const first = text.replace(/^\\uFEFF/, "").split(/\\r?\\n/, 1)[0] ?? "";
       const detected = first.split(",").map(x => x.trim().replace(/^"|"$/g, ""));
+      setHeaders(detected);
       const next: CsvMapping = {};
       for (const field of fields) {
         const match = detected.find(h => field.aliases.includes(norm(h)));
@@ -58,7 +59,7 @@ export default function CsvImportPanel({ accountId, trades, currency, onImport }
     }] : []) as Trade[];
     if (!selected.length) return;
     onImport(selected); setMessage(`${selected.length} trade berhasil ditambahkan ke akun ini.`);
-    setCsv(""); setFileName(""); setPreview(null); setMapping({});
+    setCsv(""); setFileName(""); setPreview(null); setHeaders([]); setMapping({});
   }
   return <section className="panel form-panel csv-import-panel">
     <div className="panel-heading"><div><span className="panel-kicker">BROKER STATEMENT</span><h2>Import CSV</h2></div><FileUp size={20}/></div>
