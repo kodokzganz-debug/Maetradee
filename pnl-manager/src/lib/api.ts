@@ -3,7 +3,7 @@ const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 export interface ApiUser { id: string; email: string }
 export interface ApiAccount {
   id: string; name: string; broker: string; currency: string;
-  initial_balance: number; created_at?: string;
+  initialBalance: number; createdAt?: string;
 }
 export interface ApiTrade {
   id: string; accountId: string; symbol: string; side: "BUY" | "SELL";
