@@ -16,6 +16,7 @@ const randomId = () => crypto.randomUUID();
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
 const digest = async (value: string) => hex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
 const cookieValue = (request: Request) => request.headers.get("cookie")?.split(";").map(v => v.trim()).find(v => v.startsWith("mt_session="))?.slice(11) ?? "";
+const bearerValue = (request: Request) => request.headers.get("authorization")?.match(/^Bearer\\s+(.+)$/i)?.[1] ?? "";
 const cookie = (value: string, maxAge: number) => `mt_session=${value}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${maxAge}`;
 const validEmail = (s: string) => s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 async function passwordHash(password: string, salt = crypto.getRandomValues(new Uint8Array(16))) {
@@ -56,7 +57,7 @@ function cors(request: Request, env: Env) {
     headers.set("vary", "Origin");
   }
   headers.set("access-control-allow-methods", "GET,POST,PUT,DELETE,OPTIONS");
-  headers.set("access-control-allow-headers", "content-type");
+  headers.set("access-control-allow-headers", "content-type, authorization");
   return headers;
 }
 async function handle(request: Request, env: Env): Promise<Response> {
@@ -78,7 +79,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
       await env.DB.prepare("INSERT INTO auth_identities (id,user_id,provider,subject,password_hash) VALUES (?,?,?,?,?)").bind(randomId(),userId,"email",email,hash).run();
     } catch { return json({ error: "Unable to create account with those details." },409,headers); }
     const token = await createSession(env.DB,userId);
-    return json({ user: { id:userId,email } },201,{...Object.fromEntries(headers), "set-cookie":cookie(token,SESSION_SECONDS)});
+    return json({ user: { id:userId,email }, token },201,{...Object.fromEntries(headers), "set-cookie":cookie(token,SESSION_SECONDS)});
   }
   if (request.method === "POST" && url.pathname === "/api/auth/login") {
     const input = await body(request);
@@ -87,7 +88,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const identity = await env.DB.prepare("SELECT u.id,u.email,i.password_hash FROM auth_identities i JOIN users u ON u.id=i.user_id WHERE i.provider='email' AND i.subject=?").bind(email).first<UserRow & {password_hash:string}>();
     if (!identity?.password_hash || !await verifyPassword(password,identity.password_hash)) return json({ error: "Invalid email or password." },401,headers);
     const token = await createSession(env.DB,identity.id);
-    return json({ user:{id:identity.id,email:identity.email} },200,{...Object.fromEntries(headers),"set-cookie":cookie(token,SESSION_SECONDS)});
+    return json({ user:{id:identity.id,email:identity.email}, token },200,{...Object.fromEntries(headers),"set-cookie":cookie(token,SESSION_SECONDS)});
   }
   if (request.method === "POST" && url.pathname === "/api/auth/google") {
     if (!env.GOOGLE_CLIENT_ID) return json({ error:"Google sign-in is not configured." },503,headers);
