@@ -10,8 +10,12 @@ interface Env { DB: D1Database; GOOGLE_CLIENT_ID?: string; APP_ORIGIN?: string }
 interface UserRow { id: string; email: string }
 const SESSION_SECONDS = 60 * 60 * 24 * 14;
 const encoder = new TextEncoder();
-const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
-  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
+const json = (data: unknown, status = 200, headers: HeadersInit = {}) => {
+  const responseHeaders = new Headers(headers);
+  responseHeaders.set("content-type", "application/json; charset=utf-8");
+  responseHeaders.set("cache-control", "no-store");
+  return new Response(JSON.stringify(data), { status, headers: responseHeaders });
+};
 const randomId = () => crypto.randomUUID();
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
 const digest = async (value: string) => hex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
