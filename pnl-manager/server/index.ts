@@ -39,7 +39,7 @@ async function createSession(db: D1Database, userId: string) {
   return token;
 }
 async function authenticatedUser(request: Request, db: D1Database): Promise<UserRow | null> {
-  const token = cookieValue(request);
+  const token = bearerValue(request) || cookieValue(request);
   if (!token || token.length > 160) return null;
   const row = await db.prepare("SELECT u.id,u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await digest(token),new Date().toISOString()).first<UserRow>();
   return row;
