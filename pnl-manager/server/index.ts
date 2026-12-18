@@ -51,13 +51,15 @@ function cors(request: Request, env: Env) {
   const origin = request.headers.get("origin");
   const allowed = env.APP_ORIGIN;
   const headers = new Headers();
-  if (origin && allowed && origin === allowed) {
+  const trustedPagesOrigin = !!origin && /^https:\/\/([a-z0-9-]+\.)?maetrade\.pages\.dev$/i.test(origin);
+  if (origin && ((allowed && origin === allowed) || trustedPagesOrigin)) {
     headers.set("access-control-allow-origin", allowed);
     headers.set("access-control-allow-credentials", "true");
     headers.set("vary", "Origin");
   }
   headers.set("access-control-allow-methods", "GET,POST,PUT,DELETE,OPTIONS");
   headers.set("access-control-allow-headers", "content-type, authorization");
+  headers.set("access-control-max-age", "86400");
   return headers;
 }
 async function handle(request: Request, env: Env): Promise<Response> {
@@ -118,7 +120,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return user ? json({user},200,headers) : json({error:"Unauthenticated"},401,headers);
   }
   if (request.method === "POST" && url.pathname === "/api/auth/logout") {
-    const token = cookieValue(request);
+    const token = bearerValue(request) || cookieValue(request);
     if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
     return json({ok:true},200,{...Object.fromEntries(headers),"set-cookie":cookie("",0)});
   }
