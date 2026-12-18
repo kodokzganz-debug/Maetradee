@@ -16,7 +16,7 @@ const randomId = () => crypto.randomUUID();
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
 const digest = async (value: string) => hex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
 const cookieValue = (request: Request) => request.headers.get("cookie")?.split(";").map(v => v.trim()).find(v => v.startsWith("mt_session="))?.slice(11) ?? "";
-const bearerValue = (request: Request) => request.headers.get("authorization")?.match(/^Bearer\\s+(.+)$/i)?.[1] ?? "";
+const bearerValue = (request: Request) => { const value = request.headers.get("authorization") ?? ""; return value.toLowerCase().startsWith("bearer ") ? value.slice(7).trim() : ""; };
 const cookie = (value: string, maxAge: number) => `mt_session=${value}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${maxAge}`;
 const validEmail = (s: string) => s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 async function passwordHash(password: string, salt = crypto.getRandomValues(new Uint8Array(16))) {
