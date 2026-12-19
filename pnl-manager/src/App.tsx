@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import {
   Activity, ArrowDownRight, ArrowUpRight, Bell, CalendarDays,
@@ -53,6 +53,9 @@ function App() {
   const [tab, setTab] = useState("overview");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
+  const [showTradeDetails, setShowTradeDetails] = useState(false);
+  const [sheetOffset, setSheetOffset] = useState(0);
+  const dragStartY = useRef<number | null>(null);
   const [showAccount, setShowAccount] = useState(false);
   const [search, setSearch] = useState("");
   const [symbol, setSymbol] = useState("XAUUSD");
@@ -343,7 +346,34 @@ function App() {
         </div>
       </div>
 
-      {showAdd && <div className="modal-backdrop"><form className="trade-modal wide-modal" onSubmit={saveTrade}><div className="modal-head"><div><span className="panel-kicker">JOURNAL ENTRY</span><h2>Add a trade</h2></div><button type="button" className="icon-btn" onClick={() => setShowAdd(false)}><X size={18} /></button></div><div className="form-grid"><label>Instrument<input value={symbol} onChange={e => setSymbol(e.target.value)} required /></label><label>Direction<select value={side} onChange={e => setSide(e.target.value as "BUY" | "SELL")}><option>BUY</option><option>SELL</option></select></label><label>Open date<input type="datetime-local" value={openedAt} onChange={e => setOpenedAt(e.target.value)} required /></label><label>Close date (blank = open)<input type="datetime-local" value={closedAt} onChange={e => setClosedAt(e.target.value)} /></label><label>Entry price<input type="number" min="0.0000001" step="any" value={entryPrice} onChange={e => setEntryPrice(e.target.value)} required /></label><label>Exit price<input type="number" min="0.0000001" step="any" value={exitPrice} onChange={e => setExitPrice(e.target.value)} placeholder="Leave blank for open" /></label><label>Volume / lot<input type="number" min="0.0000001" step="any" value={volume} onChange={e => setVolume(e.target.value)} required /></label><label>Gross P&L ({account.currency})<input type="number" step="0.01" value={grossPnl} onChange={e => setGrossPnl(e.target.value)} placeholder="Broker reported result" /></label><label>Commission<input type="number" min="0" step="0.01" value={commission} onChange={e => setCommission(e.target.value)} /></label><label>Swap (+ credit / - charge)<input type="number" step="0.01" value={swap} onChange={e => setSwap(e.target.value)} /></label><label>Other fees<input type="number" min="0" step="0.01" value={otherFees} onChange={e => setOtherFees(e.target.value)} /></label><label>Initial risk amount<input type="number" min="0.01" step="0.01" value={riskAmount} onChange={e => setRiskAmount(e.target.value)} placeholder="Optional" /></label></div><label>Notes<textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Setup, execution, lesson learned..." /></label><p className="modal-note">Net P&L = gross P&L - commission + swap - other fees. Use broker-reported gross P&L to avoid incorrect pip or contract assumptions.</p><button className="primary-btn modal-submit" type="submit"><Plus size={16} /> Save trade</button></form></div>}
+      {showAdd && <div className="modal-backdrop trade-sheet-backdrop" onClick={e => { if (e.target === e.currentTarget) setShowAdd(false); }}>
+        <form className="trade-modal trade-sheet" onSubmit={saveTrade} style={{ transform: `translateY(${sheetOffset}px)` }}>
+          <div className="sheet-drag-zone" onPointerDown={e => { dragStartY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={e => { if (dragStartY.current !== null) setSheetOffset(Math.max(0, e.clientY - dragStartY.current)); }} onPointerUp={() => { if (sheetOffset > 110) setShowAdd(false); setSheetOffset(0); dragStartY.current = null; }} onPointerCancel={() => { setSheetOffset(0); dragStartY.current = null; }}>
+            <span className="sheet-grabber" />
+          </div>
+          <div className="modal-head"><div><span className="panel-kicker">QUICK JOURNAL</span><h2>Add a trade</h2><p className="sheet-subtitle">Record the essentials. Add details only when needed.</p></div><button type="button" className="icon-btn" onClick={() => setShowAdd(false)} aria-label="Close add trade"><X size={18} /></button></div>
+          <div className="trade-quick-grid">
+            <label>Symbol<input value={symbol} onChange={e => setSymbol(e.target.value)} placeholder="XAUUSD" required /></label>
+            <div className="trade-side-field"><span>Direction</span><div className="trade-side-toggle"><button type="button" className={side === "BUY" ? "selected buy" : ""} onClick={() => setSide("BUY")}>Buy</button><button type="button" className={side === "SELL" ? "selected sell" : ""} onClick={() => setSide("SELL")}>Sell</button></div></div>
+            <label>Entry price<input type="number" min="0.0000001" step="any" inputMode="decimal" value={entryPrice} onChange={e => setEntryPrice(e.target.value)} placeholder="0.00" required /></label>
+            <label>Lot size<input type="number" min="0.0000001" step="any" inputMode="decimal" value={volume} onChange={e => setVolume(e.target.value)} required /></label>
+            <label>Exit price <span className="optional-label">Optional, leave blank if open</span><input type="number" min="0.0000001" step="any" inputMode="decimal" value={exitPrice} onChange={e => setExitPrice(e.target.value)} placeholder="Still open?" /></label>
+            {exitPrice.trim() && <label>Gross P&L ({account.currency})<input type="number" step="0.01" inputMode="decimal" value={grossPnl} onChange={e => setGrossPnl(e.target.value)} placeholder="Broker result" required /></label>}
+          </div>
+          <button type="button" className="details-toggle" onClick={() => setShowTradeDetails(v => !v)}><span>{showTradeDetails ? "Hide extra details" : "Add details (dates, fees, risk, notes)"}</span><ChevronDown size={16} className={showTradeDetails ? "rotated" : ""} /></button>
+          {showTradeDetails && <div className="trade-extra-grid">
+            <label>Open date<input type="datetime-local" value={openedAt} onChange={e => setOpenedAt(e.target.value)} required /></label>
+            {exitPrice.trim() && <label>Close date<input type="datetime-local" value={closedAt} onChange={e => setClosedAt(e.target.value)} /></label>}
+            <label>Commission<input type="number" min="0" step="0.01" inputMode="decimal" value={commission} onChange={e => setCommission(e.target.value)} /></label>
+            <label>Swap (+ credit / - charge)<input type="number" step="0.01" inputMode="decimal" value={swap} onChange={e => setSwap(e.target.value)} /></label>
+            <label>Other fees<input type="number" min="0" step="0.01" inputMode="decimal" value={otherFees} onChange={e => setOtherFees(e.target.value)} /></label>
+            <label>Initial risk amount<input type="number" min="0.01" step="0.01" inputMode="decimal" value={riskAmount} onChange={e => setRiskAmount(e.target.value)} placeholder="Optional" /></label>
+            <label className="notes-field">Notes<textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Setup, execution, lesson learned..." /></label>
+          </div>}
+          <p className="modal-note">Net P&L is calculated after commission, swap and other fees.</p>
+          <button className="primary-btn modal-submit" type="submit"><Plus size={16} /> Save trade</button>
+        </form>
+      </div>}
       {showAccount && <div className="modal-backdrop"><form className="trade-modal" onSubmit={addAccount}><div className="modal-head"><h2>New trading account</h2><button type="button" className="icon-btn" onClick={() => setShowAccount(false)}><X size={18} /></button></div><label>Account name<input name="name" required placeholder="Exness Cent" /></label><label>Broker<input name="broker" placeholder="Broker name" /></label><label>Currency<select name="currency"><option>USD</option><option>USC</option><option>IDR</option><option>EUR</option></select></label><label>Initial balance<input name="balance" type="number" min="0" step="0.01" defaultValue="0" required /></label><button className="primary-btn modal-submit" type="submit">Create account</button></form></div>}
     </div>
   );
