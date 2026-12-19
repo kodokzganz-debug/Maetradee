@@ -350,3 +350,122 @@ td:first-child,th:first-child{padding-left:1px}
  .performance-panel{grid-template-columns:1fr}
  .snapshot-score{grid-column:auto}
 }
+
+
+/* ── MAETRADE Liquid Glass layer ─────────────────────────────────────── */
+:root{
+  --surface:rgba(33,27,53,.42);
+  --surface-strong:rgba(24,19,41,.72);
+  --surface-soft:rgba(255,255,255,.055);
+  --line:rgba(222,211,255,.19);
+  --liquid-edge:rgba(232,222,255,.28);
+  --liquid-glow:rgba(164,128,255,.22);
+  --shadow:0 22px 65px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.075);
+}
+body{
+  background:
+    radial-gradient(ellipse at 76% 2%,rgba(153,112,255,.28),transparent 31%),
+    radial-gradient(ellipse at 8% 38%,rgba(96,75,184,.22),transparent 34%),
+    radial-gradient(ellipse at 68% 88%,rgba(84,54,153,.2),transparent 38%),
+    linear-gradient(135deg,#080711,#100b1d 48%,#090812);
+  background-attachment:fixed;
+}
+body:before,body:after{
+  content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;
+  filter:blur(2px);opacity:.55;
+}
+body:before{
+  width:38vw;height:38vw;top:10vh;right:8vw;
+  background:radial-gradient(circle at 34% 30%,rgba(211,192,255,.12),rgba(134,96,224,.07) 35%,transparent 70%);
+}
+body:after{
+  width:30vw;height:30vw;bottom:4vh;left:12vw;
+  background:radial-gradient(circle at 55% 45%,rgba(153,121,255,.12),rgba(105,73,184,.04) 48%,transparent 72%);
+}
+.sidebar{
+  background:linear-gradient(155deg,rgba(34,27,54,.74),rgba(13,10,24,.62));
+  border-right:1px solid rgba(226,215,255,.18);
+  box-shadow:14px 0 60px rgba(0,0,0,.22),inset -1px 0 0 rgba(255,255,255,.045);
+  -webkit-backdrop-filter:blur(34px) saturate(155%);
+  backdrop-filter:blur(34px) saturate(155%);
+}
+.topbar{
+  background:linear-gradient(100deg,rgba(31,25,49,.54),rgba(18,14,30,.35));
+  border-bottom:1px solid rgba(229,219,255,.15);
+  -webkit-backdrop-filter:blur(30px) saturate(165%);
+  backdrop-filter:blur(30px) saturate(165%);
+}
+.metric-card,.panel,.rail-panel,.workspace-switch,.top-search,.account-select,
+.table-search,.sidebar-mini-card,.help-card,.auth-card,.trade-modal{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid var(--liquid-edge);
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.018) 38%,rgba(130,99,196,.055)),
+    var(--surface);
+  -webkit-backdrop-filter:blur(28px) saturate(175%);
+  backdrop-filter:blur(28px) saturate(175%);
+  box-shadow:var(--shadow),0 0 28px rgba(153,116,236,.055);
+}
+.metric-card:before,.panel:before,.rail-panel:before,.auth-card:before,
+.trade-modal:before,.sidebar-mini-card:before,.help-card:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.16),transparent 44%),
+    linear-gradient(115deg,rgba(255,255,255,.07),transparent 26%,transparent 72%,rgba(191,164,255,.055));
+}
+.metric-card:after,.panel:after,.rail-panel:after,.auth-card:after,.trade-modal:after{
+  content:"";position:absolute;top:0;left:12%;right:12%;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),rgba(206,186,255,.32),transparent);
+  opacity:.8;
+}
+.metric-card{border-radius:16px;background-color:rgba(34,27,55,.42);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.metric-card:hover{transform:translateY(-2px);border-color:rgba(226,211,255,.34);box-shadow:0 25px 70px rgba(0,0,0,.3),0 0 32px rgba(166,130,255,.12),inset 0 1px 0 rgba(255,255,255,.14)}
+.panel,.rail-panel{border-radius:17px}
+.workspace-switch,.top-search,.account-select,.table-search{border-radius:12px}
+.nav-item{border-radius:12px}
+.nav-item.active{
+  border-color:rgba(220,202,255,.3);
+  background:linear-gradient(105deg,rgba(177,143,255,.27),rgba(130,93,209,.10));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 24px rgba(153,113,236,.12);
+}
+.brand-mark,.metric-icon,.welcome-orb,.rail-account-icon,.instrument-icon,.mini-card-icon{
+  border:1px solid rgba(230,217,255,.23);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.23),0 7px 22px rgba(131,91,205,.18);
+}
+.primary-btn{
+  border:1px solid rgba(241,231,255,.55);
+  background:linear-gradient(135deg,rgba(228,214,255,.96),rgba(172,142,255,.9) 54%,rgba(126,91,205,.95));
+  box-shadow:0 8px 25px rgba(147,105,219,.26),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(70,42,118,.2);
+}
+.secondary-btn{
+  border-color:rgba(226,215,255,.2);
+  background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.snapshot-ring{filter:drop-shadow(0 0 13px rgba(176,145,255,.18))}
+.chart-wrap{border-radius:12px}
+.modal-backdrop{background:rgba(4,3,11,.66);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.trade-modal{background:linear-gradient(145deg,rgba(43,34,66,.9),rgba(19,15,32,.92))}
+.auth-screen{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(160,121,255,.32),transparent 53%),
+    radial-gradient(ellipse at 5% 85%,rgba(100,75,183,.2),transparent 40%),#090812;
+}
+.auth-card{border-radius:25px}
+.settings-form input,.settings-form select,.trade-modal input,.trade-modal select,.trade-modal textarea,.auth-card input{
+  border-color:rgba(226,215,255,.19);
+  background:linear-gradient(145deg,rgba(7,5,15,.56),rgba(30,23,47,.46));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .metric-card,.panel,.rail-panel,.sidebar,.topbar,.auth-card,.trade-modal{background:rgba(25,19,41,.96)}
+}
+@media(max-width:700px){
+  .sidebar{background:linear-gradient(155deg,rgba(34,27,54,.94),rgba(13,10,24,.94));}
+  .metric-card,.panel,.rail-panel{border-radius:14px}
+  .dashboard-layout{padding-bottom:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .metric-card{transition:none}
+  .metric-card:hover{transform:none}
+}
