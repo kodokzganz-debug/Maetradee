@@ -57,7 +57,7 @@ function cors(request: Request, env: Env) {
   const headers = new Headers();
   const trustedPagesOrigin = !!origin && /^https:\/\/([a-z0-9-]+\.)?maetrade\.pages\.dev$/i.test(origin);
   if (origin && ((allowed && origin === allowed) || trustedPagesOrigin)) {
-    headers.set("access-control-allow-origin", allowed);
+    headers.set("access-control-allow-origin", origin);
     headers.set("access-control-allow-credentials", "true");
     headers.set("vary", "Origin");
   }
